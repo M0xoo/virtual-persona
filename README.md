@@ -21,8 +21,11 @@ A web app that renders a rigged 3D character, chats with an LLM, and speaks resp
 
 ## Project Structure
 
-- `src/App.jsx` - 3D scene, animation logic, chat UI, message flow
-- `src/lib/assistant.js` - LLM prompt + TTS generation calls
+- `src/App.tsx` - typed app orchestration and state flow
+- `src/components/` - small UI/scene components (`SceneView`, `VirtualPerson`, `ChatOverlay`, `ModelLoader`)
+- `src/lib/assistant.ts` - typed LLM prompt + TTS generation calls
+- `src/types/` - shared TypeScript interfaces
+- `src/utils/audio.ts` - PCM decoding helper for Web Audio playback
 - `public/models/` - character and animation GLB assets
 - `.env.example` - required environment variables
 

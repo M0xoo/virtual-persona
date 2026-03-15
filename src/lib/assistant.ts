@@ -1,10 +1,12 @@
 import { GoogleGenAI } from '@google/genai'
+import type { ChatMessage } from '../types/chat'
+import type { PcmSpeechResult } from '../types/speech'
 
 export const FAST_MODEL_ID = 'gemini-2.0-flash'
 export const FAST_TTS_MODEL_ID = 'gemini-2.5-flash-preview-tts'
 
-function formatHistory(history) {
-  if (!history || history.length === 0) {
+function formatHistory(history: ChatMessage[]): string {
+  if (!history.length) {
     return 'No prior messages.'
   }
 
@@ -14,8 +16,25 @@ function formatHistory(history) {
     .join('\n')
 }
 
-export async function getAssistantReply({ userMessage, history }) {
-  const ai = new GoogleGenAI({ apiKey: getApiKey() })
+function getApiKey(): string {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined
+  if (!apiKey) {
+    throw new Error('Missing VITE_GEMINI_API_KEY.')
+  }
+  return apiKey
+}
+
+function getClient(): GoogleGenAI {
+  return new GoogleGenAI({ apiKey: getApiKey() })
+}
+
+interface AssistantReplyParams {
+  userMessage: string
+  history: ChatMessage[]
+}
+
+export async function getAssistantReply({ userMessage, history }: AssistantReplyParams): Promise<string> {
+  const ai = getClient()
 
   const prompt = [
     'You are roleplaying as a person named Mokhles in a 3D avatar app.',
@@ -46,37 +65,38 @@ export async function getAssistantReply({ userMessage, history }) {
     },
   })
 
-  const text = response.text?.trim()
-  if (!text) {
-    return 'I am here. Ask me another question.'
-  }
-  return text
+  return response.text?.trim() || 'I am here. Ask me another question.'
 }
 
-function getApiKey() {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY
-  if (!apiKey) {
-    throw new Error('Missing VITE_GEMINI_API_KEY.')
-  }
-  return apiKey
+type CandidatePart = {
+  inlineData?: { data?: string; mimeType?: string }
+  inline_data?: { data?: string; mimeType?: string }
 }
 
-function extractAudioPart(response) {
-  const candidates = response?.candidates || []
+type CandidateContent = { parts?: CandidatePart[] }
+type Candidate = { content?: CandidateContent }
+type TtsResponseLike = { candidates?: Candidate[] }
+
+function extractAudioPart(response: TtsResponseLike): { data: string; mimeType?: string } | undefined {
+  const candidates = response.candidates ?? []
   for (const candidate of candidates) {
-    const parts = candidate?.content?.parts || []
+    const parts = candidate.content?.parts ?? []
     for (const part of parts) {
-      const payload = part?.inlineData || part?.inline_data
+      const payload = part.inlineData ?? part.inline_data
       if (payload?.data) {
-        return payload
+        return { data: payload.data, mimeType: payload.mimeType }
       }
     }
   }
   return undefined
 }
 
-export async function synthesizeSpeechPcm({ text }) {
-  const ai = new GoogleGenAI({ apiKey: getApiKey() })
+interface SynthesizeSpeechParams {
+  text: string
+}
+
+export async function synthesizeSpeechPcm({ text }: SynthesizeSpeechParams): Promise<PcmSpeechResult> {
+  const ai = getClient()
 
   const response = await ai.models.generateContent({
     model: FAST_TTS_MODEL_ID,
@@ -93,7 +113,7 @@ export async function synthesizeSpeechPcm({ text }) {
     },
   })
 
-  const audioPart = extractAudioPart(response)
+  const audioPart = extractAudioPart(response as unknown as TtsResponseLike)
   if (!audioPart?.data) {
     throw new Error('No audio data returned from TTS model.')
   }
