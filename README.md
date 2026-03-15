@@ -1,6 +1,6 @@
 # VMokh - 3D AI Virtual Person
 
-A web app that renders a rigged 3D character, chats with an LLM, and speaks responses with Google GenAI text-to-speech while driving avatar animation.
+A web app that renders a 3D character, chats with an LLM, and speaks responses with Google GenAI text-to-speech while driving avatar animation.
 
 ## Demo: https://virtual-person.vercel.app
 
