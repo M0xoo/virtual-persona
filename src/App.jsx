@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, OrbitControls, useAnimations, useGLTF } from '@react-three/drei'
+import { ContactShadows, OrbitControls, useAnimations, useGLTF, useProgress } from '@react-three/drei'
 import { LoopRepeat } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { getAssistantReply, synthesizeSpeechPcm } from './lib/assistant'
@@ -210,6 +210,8 @@ function App() {
   const historyRef = useRef(undefined)
   const audioContextRef = useRef(undefined)
   const audioSourceRef = useRef(undefined)
+  const [sceneReady, setSceneReady] = useState(false)
+  const { active: assetsLoading, progress } = useProgress()
 
   useEffect(() => {
     return () => {
@@ -231,6 +233,21 @@ function App() {
     }
     historyRef.current.scrollTop = historyRef.current.scrollHeight
   }, [chatHistory, isThinking])
+
+  useEffect(() => {
+    if (assetsLoading) {
+      setSceneReady(false)
+      return
+    }
+
+    const timeout = window.setTimeout(() => {
+      setSceneReady(true)
+    }, 120)
+
+    return () => {
+      window.clearTimeout(timeout)
+    }
+  }, [assetsLoading])
 
   const stopCurrentAudio = () => {
     if (!audioSourceRef.current) {
@@ -326,6 +343,12 @@ function App() {
   return (
     <div className="app">
       <section className="scene-panel">
+        {!sceneReady ? (
+          <div className="model-loader" aria-live="polite" role="status">
+            <div className="spinner" />
+            <p>Loading model... {Math.round(progress)}%</p>
+          </div>
+        ) : null}
         <Canvas camera={{ position: [0, 1.2, 2.7], fov: 34 }} shadows gl={{ antialias: true, alpha: true }}>
           <hemisphereLight intensity={0.75} />
           <directionalLight
