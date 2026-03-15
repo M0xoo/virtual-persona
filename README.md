@@ -2,6 +2,8 @@
 
 A web app that renders a rigged 3D character, chats with an LLM, and speaks responses with Google GenAI text-to-speech while driving avatar animation.
 
+## Demo: https://virtual-person.vercel.app
+
 ## What This Project Does
 
 - Renders a real-time 3D avatar with React Three Fiber.
@@ -59,19 +61,6 @@ npm run preview
    - audio playback starts
 5. When playback ends, avatar returns to idle animation.
 
-## Deployment (Vercel)
-
-```bash
-npm exec vercel -- --prod --yes
-```
-
-Optional alias:
-
-```bash
-npm exec vercel -- alias set <deployment-url-without-https> vmokh.vercel.app
-```
-
-If you see a Vercel login page instead of the app, disable deployment protection in Vercel project settings.
 
 ## Notes
 
