@@ -1,0 +1,144 @@
+.app {
+  height: 100vh;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 2fr) minmax(320px, 1fr);
+  background:
+    radial-gradient(circle at 25% 10%, rgba(101, 140, 255, 0.18), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255, 122, 196, 0.16), transparent 35%),
+    rgba(7, 10, 18, 0.85);
+  color: #e9ecf7;
+}
+
+.scene-panel {
+  min-height: 100vh;
+  background: rgba(12, 16, 29, 0.35);
+}
+
+.chat-panel {
+  height: 100vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: transparent;
+  border-left: 0;
+  backdrop-filter: none;
+}
+
+.message-history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.35rem;
+}
+
+.message {
+  max-width: 92%;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  line-height: 1.35;
+  border: 1px solid rgba(168, 184, 255, 0.14);
+  background: rgba(43, 54, 88, 0.2);
+  color: rgba(245, 248, 255, 0.95);
+}
+
+.message.user {
+  align-self: flex-end;
+  background: rgba(71, 113, 255, 0.2);
+}
+
+.message.assistant {
+  align-self: flex-start;
+  background: rgba(35, 43, 70, 0.24);
+}
+
+.message.empty {
+  align-self: center;
+  background: rgba(30, 40, 64, 0.32);
+  color: rgba(228, 234, 255, 0.78);
+}
+
+.message.thinking {
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.composer {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 0;
+}
+
+.composer input {
+  width: 100%;
+  border: 1px solid rgba(163, 181, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(19, 25, 45, 0.28);
+  color: rgba(247, 250, 255, 0.96);
+  font: inherit;
+  padding: 0.75rem 0.85rem;
+  outline: none;
+}
+
+.composer input::placeholder {
+  color: rgba(202, 214, 255, 0.68);
+}
+
+.composer input:focus {
+  border-color: rgba(134, 159, 255, 0.75);
+  box-shadow: none;
+}
+
+@media (max-width: 960px) {
+  .app {
+    display: block;
+    position: relative;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  .scene-panel {
+    min-height: 100dvh;
+    height: 100dvh;
+  }
+
+  .chat-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    height: min(45dvh, 360px);
+    padding: 0.65rem 0.75rem 0.85rem;
+    border-left: 0;
+    border-top: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .message-history {
+    gap: 0.55rem;
+    padding: 0.2rem;
+  }
+
+  .message {
+    max-width: 96%;
+    padding: 0.55rem 0.65rem;
+    font-size: 0.95rem;
+  }
+
+  .composer {
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+  }
+
+  .composer input {
+    padding: 0.68rem 0.75rem;
+    font-size: 0.98rem;
+  }
+}
